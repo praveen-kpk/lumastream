@@ -1,0 +1,23 @@
+[
+  {
+    "camera_id": "front-door",
+    "name": "Front Door",
+    "status": "online",
+    "transport": "rtsp",
+    "site_id": "site-demo"
+  },
+  {
+    "camera_id": "loading-dock",
+    "name": "Loading Dock",
+    "status": "offline",
+    "transport": "rtsp",
+    "site_id": "site-demo"
+  },
+  {
+    "camera_id": "lobby",
+    "name": "Lobby",
+    "status": "recovering",
+    "transport": "rtsp",
+    "site_id": "site-demo"
+  }
+]

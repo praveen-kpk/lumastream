@@ -1,0 +1,17 @@
+# FFmpeg settings read by the Python worker (FFmpeg does not read this file).
+video_codec: libx264
+preset: ultrafast
+pixel_format: yuv420p
+segment_seconds: 2
+playlist_type: event
+srt_latency_us: 120000
+renditions:
+  - name: 1080p
+    width: 1920
+    bitrate: 4000k
+  - name: 720p
+    width: 1280
+    bitrate: 2500k
+  - name: 480p
+    width: 854
+    bitrate: 1200k
