@@ -1,12 +1,12 @@
 # LumaStream
 
-> Initial repository commit: this private repository currently contains only this README. The implementation, configuration, fixtures, sample video, and FFmpeg executable will be added separately.
+> This repository contains the design document and sample input video. The application code and configuration will be added separately.
 
 ## License and commercial use
 
 Copyright © 2026 Praveen Kumar Karadugattu. All rights reserved.
 
-This repository and its contents are proprietary and are not offered under an open-source license. No license or permission is granted to use, copy, reproduce, modify, distribute, sublicense, or create derivative works from the software or other materials. Commercial use is expressly prohibited. Access to this private repository, including access granted by invitation, does not grant any right to reuse or commercialize its contents. Any permitted use requires prior written authorization from the copyright holder.
+LumaStream-specific software and documentation in this repository are proprietary and are not offered under an open-source license. No license or permission is granted to use, copy, reproduce, modify, distribute, sublicense, or create derivative works from those materials. Commercial use is expressly prohibited. Access to this private repository, including access granted by invitation, does not grant any right to reuse or commercialize LumaStream materials. Any permitted use requires prior written authorization from the copyright holder. Third-party software and media remain subject to their respective rights and license terms.
 
 A local Python API and FFmpeg worker prototype for receiving an SRT stream and producing adaptive HLS output. Camera and recording metadata are mocked from local JSON fixtures. The application does not launch an input sender or connect to physical cameras or cloud services.
 
@@ -14,9 +14,20 @@ A local Python API and FFmpeg worker prototype for receiving an SRT stream and p
 
 - Windows PowerShell (commands below use PowerShell syntax)
 - Python 3.11 or newer
-- The supplied `ffmpeg.exe` and `input_video.ts` in the project root
+- A Windows FFmpeg build with SRT support (see below) and `input_video.ts` in the project root
 
 The application reads `config/pipeline.yaml` through Python and invokes FFmpeg with explicit command-line options. The sample video is used by a separate sender command below, not by the application.
+
+## Download FFmpeg for Windows
+
+Open the [FFmpeg download page](https://ffmpeg.org/download.html) and follow a Windows build link, such as [Gyan's Windows builds](https://www.gyan.dev/ffmpeg/builds/). Download the latest release essentials archive, extract it, and copy `bin/ffmpeg.exe` into the project root. The essentials build includes the SRT library required by the sender command. Check the executable and SRT support:
+
+```powershell
+.\ffmpeg.exe -version
+.\ffmpeg.exe -protocols | Select-String srt
+```
+
+FFmpeg is third-party software. Review the license and build information included with the downloaded archive before redistributing that build.
 
 ## Setup
 
