@@ -1,3 +1,5 @@
+"""Define the FastAPI application and its health, stream, camera, recording, and media routes."""
+
 from __future__ import annotations
 
 from datetime import datetime

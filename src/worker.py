@@ -1,3 +1,5 @@
+"""Build and manage FFmpeg processes that receive SRT streams and produce local HLS output."""
+
 from __future__ import annotations
 
 import re

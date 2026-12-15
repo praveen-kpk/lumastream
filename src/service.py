@@ -1,3 +1,5 @@
+"""Coordinate stream creation, worker lifecycle, status updates, playback, and shutdown."""
+
 from __future__ import annotations
 
 import threading

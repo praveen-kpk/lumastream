@@ -1,3 +1,5 @@
+"""Load environment and YAML settings, then resolve project, FFmpeg, and output paths."""
+
 from __future__ import annotations
 
 import os

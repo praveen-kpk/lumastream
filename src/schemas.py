@@ -1,3 +1,5 @@
+"""Define API request and response models and validate stream and playback inputs."""
+
 from __future__ import annotations
 
 from datetime import datetime

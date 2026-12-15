@@ -1,3 +1,5 @@
+"""Declare the worker, catalog, and repository protocols used to decouple application logic."""
+
 from __future__ import annotations
 
 from datetime import datetime

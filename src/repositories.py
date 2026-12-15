@@ -1,3 +1,5 @@
+"""Provide in-memory stream state and a fixture-backed camera and recording catalog."""
+
 from __future__ import annotations
 
 import json
