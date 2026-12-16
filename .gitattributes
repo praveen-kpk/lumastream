@@ -8,5 +8,5 @@
 .gitignore text eol=lf
 .gitattributes text eol=lf
 *.pdf binary
-input_video.ts binary
+input_video.mp4 binary
 *.exe binary

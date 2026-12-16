@@ -14,7 +14,7 @@ A local Python API and FFmpeg worker prototype for receiving an SRT stream and p
 
 - Windows PowerShell (commands below use PowerShell syntax)
 - Python 3.11 or newer must already be installed and callable from PowerShell as `python` or `py`. Confirm with `python --version` or `py -3 --version` before continuing.
-- A Windows FFmpeg build with SRT support (see below) and `input_video.ts` in the project root
+- A Windows FFmpeg build with SRT support (see below) and `input_video.mp4` in the project root
 
 The application reads `config/pipeline.yaml` through Python and invokes FFmpeg with explicit command-line options. The sample video is used by a separate sender command below, not by the application.
 
@@ -91,7 +91,7 @@ The response includes `stream_id`, `status`, `output_url`, and `local_output_pat
 In another PowerShell terminal, send the sample video to the listener. This command loops the input and copies the existing encoded stream without re-encoding:
 
 ```powershell
-.\ffmpeg.exe -hide_banner -stream_loop -1 -re -i .\input_video.ts `
+.\ffmpeg.exe -hide_banner -stream_loop -1 -re -i .\input_video.mp4 `
   -map 0:v:0 -c copy -f mpegts `
   "srt://127.0.0.1:9000?mode=caller&latency=120000"
 ```
