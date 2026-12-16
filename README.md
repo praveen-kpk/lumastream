@@ -13,7 +13,7 @@ A local Python API and FFmpeg worker prototype for receiving an SRT stream and p
 ## Requirements
 
 - Windows PowerShell (commands below use PowerShell syntax)
-- Python 3.11 or newer
+- Python 3.11 or newer must already be installed and callable from PowerShell as `python` or `py`. Confirm with `python --version` or `py -3 --version` before continuing.
 - A Windows FFmpeg build with SRT support (see below) and `input_video.ts` in the project root
 
 The application reads `config/pipeline.yaml` through Python and invokes FFmpeg with explicit command-line options. The sample video is used by a separate sender command below, not by the application.
@@ -34,12 +34,15 @@ FFmpeg is third-party software. Review the license and build information include
 From the project root:
 
 ```powershell
-py -3.11 -m venv .venv
+python --version
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e ".[test]"
 .\ffmpeg.exe -version
 ```
+
+If `python` is not available but `py` is, use `py -3 -m venv .venv` to create the environment, then continue with the commands above.
 
 If PowerShell blocks virtual-environment activation, use the environment's Python directly instead:
 
