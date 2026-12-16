@@ -1,7 +1,5 @@
 # LumaStream
 
-> This repository contains the design document and sample input video. The application code and configuration will be added separately.
-
 ## License and commercial use
 
 Copyright © 2026 Praveen Kumar Karadugattu. All rights reserved.
@@ -14,9 +12,10 @@ A local Python API and FFmpeg worker prototype for receiving an SRT stream and p
 
 - Windows PowerShell (commands below use PowerShell syntax)
 - Python 3.11 or newer must already be installed and callable from PowerShell as `python` or `py`. Confirm with `python --version` or `py -3 --version` before continuing.
-- A Windows FFmpeg build with SRT support (see below) and `input_video.mp4` in the project root
+- A Windows FFmpeg build with SRT support (see below)
+- `input_video.mp4` in the project root; the sample contains 1080p H.264 video and AAC audio
 
-The application reads `config/pipeline.yaml` through Python and invokes FFmpeg with explicit command-line options. The sample video is used by a separate sender command below, not by the application.
+The Python application reads `config/pipeline.yaml` and runs FFmpeg as the SRT receiver, video transcoder, and HLS packager. The separate sender command below copies the sample's H.264 video and AAC audio into SRT.
 
 ## Download FFmpeg for Windows
 
@@ -96,7 +95,7 @@ In another PowerShell terminal, send the sample video to the listener. This comm
   "srt://127.0.0.1:9000?mode=caller&latency=120000"
 ```
 
-Leave the sender running. It is a standalone test procedure and is not started or managed by the Python application. For a sender on a different machine, create the stream with `srt://0.0.0.0:9000?mode=listener`, target the receiver machine's LAN IP in the sender URL, and allow inbound SRT traffic on UDP port `9000`. Set `LUMASTREAM_PUBLIC_BASE_URL` to the receiver machine's LAN IP before starting the API so the returned HLS URL is reachable from the viewer device.
+Leave the sender running. It is a standalone test procedure and is not started or managed by the Python application. This sample includes AAC audio; the sender copies it into SRT and the worker carries it into each HLS rendition while encoding the video. For a sender on a different machine, create the stream with `srt://0.0.0.0:9000?mode=listener`, target the receiver machine's LAN IP in the sender URL, and allow inbound SRT traffic on UDP port `9000`. Set `LUMASTREAM_PUBLIC_BASE_URL` to the receiver machine's LAN address before starting the API so the returned HLS URL is reachable from the viewer device.
 
 ### 3. Wait for HLS readiness and play
 
@@ -107,10 +106,22 @@ do {
   Start-Sleep -Seconds 1
   $state = Invoke-RestMethod "http://127.0.0.1:8000/api/v1/streams/$streamId"
   $state | Select-Object status, output_url, local_output_path
+  if ($state.status -eq "failed") { throw "Stream failed; inspect output/logs/$streamId.log" }
 } while ($state.status -eq "processing")
 ```
 
-Open the returned `output_url`, which points to the HLS master playlist. It is suitable for an HLS-capable browser player (for example, a page using hls.js); this prototype does not include a web player UI. HLS support varies by browser. The returned `local_output_path` points to the same master playlist on disk; it can be opened with a local HLS-capable player such as VLC.
+`ready` means FFmpeg has created the master playlist. Verify that it is served and inspect its variant and codec entries:
+
+```powershell
+$playback = Invoke-RestMethod "http://127.0.0.1:8000/api/v1/streams/$streamId/playback"
+Invoke-WebRequest $playback.output_url -UseBasicParsing | Select-Object StatusCode, RawContentLength
+Get-Content $state.local_output_path
+Get-ChildItem ".\output\hls\$streamId" -Recurse
+```
+
+Expect HTTP `200`. The master playlist's `CODECS` fields should include `mp4a.40.2` for AAC audio. The returned `local_output_path` is the same master playlist on disk. To verify playback, open `output_url` in VLC on the machine running the API.
+
+This prototype has no browser player page. A hosted HTTPS test page may be unable to load this local HTTP URL because browsers enforce mixed-content, local-network, and CORS policies. Browser playback requires a player origin and media URL that the browser can access, and CORS permission for the playlists and segments.
 
 The master playlist refers to variant playlists and segments served under `/media/<stream_id>/...`. The API returns metadata and URLs; it does not proxy the video bytes.
 
@@ -139,7 +150,7 @@ Then press `Ctrl+C` in the sender terminal. Stopping the receiver finalizes the 
 | `GET` | `/api/v1/cameras/{camera_id}` | Read one mock camera |
 | `GET` | `/api/v1/cameras/{camera_id}/recordings?from=&to=` | List mock recording intervals and gaps |
 | `GET` | `/api/v1/cameras/{camera_id}/playback?at=` | Return a mock playback reference |
-| `GET` | `/media/{stream_id=/...` | Serve HLS playlists and segments |
+| `GET` | `/media/{stream_id}/...` | Serve HLS playlists and segments |
 
 Stream creation request example:
 
@@ -202,6 +213,6 @@ Tests use mocked media workers and local fixtures for deterministic API, validat
 
 ## Scope and next steps
 
-This prototype implements the API, FFmpeg receive/transcode/package worker, local HTTP media serving, and mock camera/recording metadata. Production follow-up could add RTSP camera adapters, managed SRT reconnect and outage backfill, persistent recording metadata, object storage, CDN delivery, stream monitoring, and a browser player UI. The architecture and production outage plan are documented separately and can be added to this repository later.
+This prototype implements the API, FFmpeg SRT receive/transcode/package worker, AAC audio passthrough, local HTTP media serving, and mock camera/recording metadata. Production follow-up could add RTSP camera adapters, managed SRT reconnect and outage backfill, persistent recording metadata, object storage, CDN delivery, stream monitoring, and a browser player UI. The architecture and production outage plan are documented separately.
 
 
