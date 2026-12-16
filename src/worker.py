@@ -128,18 +128,23 @@ class FfmpegWorker:
         branches = "".join(f"[v{i}]" for i in range(len(config.renditions)))
         filters.append(f"[0:v:0]split={len(config.renditions)}{branches}")
         for i, rendition in enumerate(config.renditions):
-            filters.append(f"[v{i}]scale=-2:{rendition.width}[out{i}]")
+            # Rendition.width is the target width; derive height to preserve aspect ratio.
+            filters.append(f"[v{i}]scale={rendition.width}:-2[out{i}]")
             maps.extend(["-map", f"[out{i}]"])
+        for _ in config.renditions:
+            maps.extend(["-map", "0:a:0"])
         args += ["-filter_complex", ";".join(filters)] + maps
         for i, rendition in enumerate(config.renditions):
             args += [f"-c:v:{i}", config.video_codec, f"-preset:v:{i}", config.preset,
                      f"-pix_fmt:v:{i}", config.pixel_format, f"-b:v:{i}", rendition.bitrate,
                      f"-g:v:{i}", str(30 * config.segment_seconds), f"-sc_threshold:v:{i}", "0"]
-        args += ["-an", "-f", "hls", "-hls_time", str(config.segment_seconds), "-hls_list_size", "0",
+        for i, _ in enumerate(config.renditions):
+            args += [f"-c:a:{i}", "copy"]
+        args += ["-f", "hls", "-hls_time", str(config.segment_seconds), "-hls_list_size", "0",
                  "-hls_playlist_type", config.playlist_type, "-hls_flags", "independent_segments",
-                 "-var_stream_map", " ".join(f"v:{i},name:{r.name}" for i, r in enumerate(config.renditions)),
-                 "-master_pl_name", "master.m3u8", "-hls_segment_filename", str(output_dir / "%v" / "segment_%03d.ts"),
-                 str(output_dir / "%v" / "index.m3u8")]
+                 "-var_stream_map", " ".join(f"v:{i},a:{i},name:{r.name}" for i, r in enumerate(config.renditions)),
+                 "-master_pl_name", "master.m3u8", "-hls_segment_filename", (output_dir / "%v" / "segment_%03d.ts").as_posix(),
+                 (output_dir / "%v" / "index.m3u8").as_posix()]
         return args
 
     def start_stream(self, input_url: str, output_dir: Path, stream_id: str) -> FfmpegSession:

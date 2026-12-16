@@ -92,7 +92,7 @@ In another PowerShell terminal, send the sample video to the listener. This comm
 
 ```powershell
 .\ffmpeg.exe -hide_banner -stream_loop -1 -re -i .\input_video.mp4 `
-  -map 0:v:0 -c copy -f mpegts `
+  -map 0:v:0 -map 0:a:0? -c copy -f mpegts `
   "srt://127.0.0.1:9000?mode=caller&latency=120000"
 ```
 

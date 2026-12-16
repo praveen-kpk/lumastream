@@ -39,9 +39,16 @@ def test_pipeline_config_loads_and_builds_srt_abr_command(settings):
     command = worker.build_command("srt://127.0.0.1:9000?mode=listener", output, config)
     assert command[0] == str(settings.ffmpeg_path)
     assert command[command.index("-i") + 1].startswith("srt://")
-    assert command[command.index("-var_stream_map") + 1] == "v:0,name:1080p v:1,name:720p v:2,name:480p"
+    assert command[command.index("-var_stream_map") + 1] == "v:0,a:0,name:1080p v:1,a:1,name:720p v:2,a:2,name:480p"
+    assert command.count("0:a:0") == 3
+    assert "-an" not in command
+    assert command.count("copy") == 3
     assert command[command.index("-master_pl_name") + 1] == "master.m3u8"
-    assert command[-1].endswith("%v\\index.m3u8") or command[-1].endswith("%v/index.m3u8")
+    assert command[-1].endswith("%v/index.m3u8")
+    filter_graph = command[command.index("-filter_complex") + 1]
+    assert "scale=1920:-2" in filter_graph
+    assert "scale=1280:-2" in filter_graph
+    assert "scale=854:-2" in filter_graph
 
 
 def test_pipeline_config_rejects_invalid_or_unknown_setting(settings):
